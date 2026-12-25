@@ -1,0 +1,40 @@
+name: robonix-nx-minimal
+
+services:
+  robonix:
+    image: ${ROBONIX_IMAGE:-robonix-nx-minimal:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: robonix-nx-minimal
+    # Robot primitives talk to the chassis/lidar on the physical LAN
+    # (UDP/TCP, DDS multicast/localhost shared discovery). Host networking
+    # keeps that behavior identical to the verified native deployment.
+    network_mode: host
+    ipc: host
+    init: true
+    restart: unless-stopped
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+    environment:
+      HOME: /home/nvidia
+      VLM_BASE_URL: ${VLM_BASE_URL:-http://127.0.0.1:1/v1}
+      VLM_API_KEY: ${VLM_API_KEY:-not-configured}
+      VLM_MODEL: ${VLM_MODEL:-not-configured}
+    volumes:
+      # Persistent semantic map and scene state; logs for post-mortem.
+      - nx-maps:/home/nvidia/.robonix/maps
+      - nx-scene:/home/nvidia/.robonix/scene
+      - nx-logs:/home/nvidia/robot-deep_robotics-lynx_s10/logs
+    # Expose the gateway on the LAN via host network (0.0.0.0:7870 in manifest).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:7870/api/v1/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+
+volumes:
+  nx-maps:
+  nx-scene:
+  nx-logs:

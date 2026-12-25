@@ -1,0 +1,37 @@
+manifestVersion: 1
+
+package:
+  name: robonix.primitive.deep_robotics.lynx_s10.quadruped
+  version: 0.1.0
+  vendor: robonix
+  description: Lynx S10 wheeled-quadruped ROS2 (drdds) chassis primitive
+  license: Apache-2.0
+  tags: [primitive, chassis, deep_robotics, lynx_s10, quadruped, ros2, drdds]
+  maintainers:
+    - Robonix Maintainers <maintainers@robonix.invalid>
+
+# cap_id is what shows up in `rbnx caps`. Matches the Primitive id in main.py.
+capability_id: lynx_quadruped
+
+build: bash scripts/build.sh
+start: bash scripts/start.sh
+
+# Built-in chassis contracts (live under <robonix>/capabilities/primitive/chassis/),
+# plus two package-local posture contracts under capabilities/.
+# transport = how this package actually serves each contract:
+#   driver                 gRPC (framework lifecycle, called by `rbnx boot`)
+#   move / posture / get_posture   MCP tools (see @lynx_quadruped.mcp in main.py)
+#   twist_in / odom        ROS 2 topics (declare_ros2_topic in main.py)
+capabilities:
+  - name: robonix/primitive/chassis/driver
+    transport: grpc
+  - name: robonix/primitive/chassis/move
+    transport: mcp
+  - name: robonix/primitive/chassis/twist_in
+    transport: ros2
+  - name: robonix/primitive/chassis/odom
+    transport: ros2
+  - name: robonix/primitive/chassis/posture
+    transport: mcp
+  - name: robonix/primitive/chassis/get_posture
+    transport: mcp

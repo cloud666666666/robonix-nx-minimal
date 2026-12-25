@@ -1,0 +1,21 @@
+# Build context is this directory; only Dockerfile, apt-packages.txt, config,
+# scripts and runtime/ are needed. Never send local secrets or archives.
+.env
+.env.*
+!.env.example
+*.tar
+*.tar.gz
+*.tgz
+artifacts/
+data/
+logs/
+**/__pycache__/
+**/*.pyc
+scripts/export-host-runtime.sh
+README.md
+VERIFY.md
+
+docs/
+CHANGELOG.md
+scripts/deploy.sh
+scripts/setup-host-network.sh

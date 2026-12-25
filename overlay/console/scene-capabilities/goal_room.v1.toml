@@ -1,0 +1,11 @@
+# DEPRECATED alias of robonix/system/scene/goal_region, kept for callers
+# written before the rename. Same behaviour; new callers use goal_region.
+[contract]
+id      = "robonix/system/scene/goal_room"
+version = "1"
+kind    = "service"
+idl     = "semantic_map/srv/GoalRoom.srv"
+description = "DEPRECATED: use robonix/system/scene/goal_region. Resolves a region annotation to a navigation-safe pose inside its polygon."
+
+[mode]
+type = "rpc"

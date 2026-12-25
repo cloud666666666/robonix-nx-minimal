@@ -1,0 +1,59 @@
+# Scene deployment with application code, ROS and GPU libraries in one image.
+# The build selects a Jetson profile and validates the candidate on the GPU.
+# The host needs Docker with NVIDIA Container Toolkit; see README.md.
+manifestVersion: 1
+
+package:
+  name: com.robonix.system.scene
+  version: 0.1.0
+  vendor: robonix
+  description: Scene — semantic + geometric live map (Jetson + docker / L4T target).
+  license: MulanPSL-2.0
+
+build: RBNX_BUILD_TARGET=jetson-docker bash scripts/build.sh
+start: ROBONIX_SCENE_FORCE=docker bash scripts/start.sh
+
+panels:
+  - name: scene
+    title: Scene
+    type: http
+    port: 50107
+    host_config: web_host
+    port_config: web_port
+    host_env: SCENE_WEB_HOST
+    port_env: SCENE_WEB_PORT
+
+capabilities:
+  - name: robonix/system/scene/list_objects
+    transport: mcp
+  - name: robonix/system/scene/get_robot_context
+    transport: mcp
+  - name: robonix/system/scene/list_regions
+    transport: mcp
+  - name: robonix/system/scene/list_outdoor_targets
+    transport: mcp
+  - name: robonix/system/scene/resolve_outdoor_target
+    transport: mcp
+  - name: robonix/system/scene/goal_near
+    transport: mcp
+  - name: robonix/system/scene/goal_region
+    transport: mcp
+  # Deprecated alias of goal_region, kept for older callers.
+  - name: robonix/system/scene/goal_room
+    transport: mcp
+  - name: robonix/system/scene/find
+    transport: mcp
+  - name: robonix/system/scene/get_scene_graph
+    transport: mcp
+  - name: robonix/system/scene/get_object_context
+    transport: mcp
+  - name: robonix/system/scene/list_relations
+    transport: mcp
+  - name: robonix/system/scene/update_object_label
+    transport: mcp
+  - name: robonix/system/scene/update_object_geometry
+    transport: mcp
+  - name: robonix/system/scene/delete_object
+    transport: mcp
+  - name: robonix/system/scene/flush_objects
+    transport: mcp

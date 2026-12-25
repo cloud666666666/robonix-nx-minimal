@@ -1,0 +1,12 @@
+# Return every object the scene registry currently believes exists.
+# No filters, no scoping; the LLM filters client-side. Pilot calls
+# this every round to ground its world model.
+[contract]
+id      = "robonix/system/scene/list_objects"
+version = "1"
+kind    = "service"
+idl     = "semantic_map/srv/ListObjects.srv"
+description = "List all objects currently known to Scene with the map epoch required by correction calls."
+
+[mode]
+type = "rpc"

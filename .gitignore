@@ -1,0 +1,12 @@
+# Generated host snapshot used only as Docker build context (not tracked).
+runtime/
+artifacts/
+.env
+*.tar
+*.tar.gz
+
+__pycache__/
+*.pyc
+.DS_Store
+*.bak
+

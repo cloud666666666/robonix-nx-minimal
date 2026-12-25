@@ -1,0 +1,45 @@
+# Odometry safety gate (scripts/odom_guard.py, started by start.sh).
+#
+# The navigation service is configured with
+#     velocity_output_topic: /cmd_vel_service
+# so this gate is the only publisher on /cmd_vel (the chassis twist_in).
+# While /odom is healthy it forwards the navigation velocity unchanged; when
+# odom goes stale or jumps (FAST-LIO divergence) it publishes zero and
+# cancels the active NavigateToPose goal, because Nav2 otherwise keeps
+# driving on the last known pose.
+#
+# /cmd_vel_service and /cmd_vel must match, respectively, the nav2 service's
+# velocity_output_topic and lynx_quadruped's twist_in_topic.
+
+odom_topic: /odom
+input_topic: /cmd_vel_service
+output_topic: /cmd_vel
+cancel_service: /navigate_to_pose/_action/cancel_goal
+
+# Stop when no /odom sample arrives for this long. FAST-LIO publishes at
+# ~7-9 Hz on this Orin NX and occasionally gaps ~1 s while rtabmap spikes; the
+# 2026-11-13 11:09/11:11/11:26 trips were 1.50-1.54 s arrival gaps that
+# recovered within 0.5 s, so 1.5 s was tripping on scheduler jitter, not on a
+# dead lidar. 2.0 s keeps ~1.3 s of margin over the observed idle jitter
+# (max arrival gap 0.37 s) while still stopping the chassis quickly.
+stale_timeout_s: 2.0
+
+# Zero the base as soon as odom is unhealthy, but only cancel the navigation
+# goal once the fault has lasted this long. Short gaps then resolve without
+# killing the goal; a real outage still ends the run. Startup (before the
+# first /odom sample) never cancels.
+cancel_after_s: 3.0
+
+# A single odom step larger than this is physically impossible for the S10
+# (top speed ~0.35 m/s): treat it as a jump/divergence.
+max_jump_m: 0.5
+max_speed_mps: 3.0
+max_yaw_jump_rad: 1.5
+
+# After the last fault, odom must stay sane for this long before commands are
+# allowed through again (the navigation goal has already been cancelled —
+# re-issue it deliberately).
+recover_s: 2.0
+
+# Zero-velocity publishing rate while tripped.
+tick_hz: 20.0
